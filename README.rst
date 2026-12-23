@@ -1,3 +1,11 @@
+.. note::
+
+   **Standalone maintenance copy** of `vaab/colour` (https://github.com/vaab/colour), originally
+   created by Valentin Lab. This copy keeps the complete upstream history and the original BSD
+   license (see `LICENSE`); it is not affiliated with the original author. Upstream had no
+   commit since November 2017 while bug reports remained open. Fixes are documented in the
+   commit log.
+
 ======
 Colour
 ======
