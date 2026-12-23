@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "colour"
+version = "0.1.5"
+description = "converts and manipulates various color representation (HSL, RVB, web, X11, ...)"
+readme = "README.rst"
+requires-python = ">=3.9"
+license = "BSD-2-Clause"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Valentin Lab" },
+]
+keywords = ["color", "colour", "hsl", "rgb", "web", "x11"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+dev = [
+  "pytest>=8",
+  "ruff>=0.17",
+  "mypy>=2.5",
+]
+
+[project.urls]
+Homepage = "https://github.com/vaab/colour"
+
+[tool.setuptools]
+py-modules = ["colour"]
+
+[tool.ruff]
+line-length = 98
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "C4", "UP", "SIM", "RUF"]
+ignore = ["E731", "E741", "SIM108", "UP031"]
+
+[tool.pytest.ini_options]
+addopts = "--doctest-modules"
+testpaths = ["colour.py"]
+filterwarnings = [
+  "error",
+  # third-party pytest plugin warning, unrelated to this project
+  "ignore:The configuration option .asyncio_default_fixture_loop_scope. is unset.*:pytest.PytestDeprecationWarning",
+]
+
+[tool.mypy]
+# mypy >= 2.5 no longer supports checking against 3.9; 3.10 is the oldest target it accepts.
+python_version = "3.10"
+strict = true
+show_error_codes = true
+# Dynamic attributes and format-conversion lambdas are intentionally untyped.
+disable_error_code = ["has-type", "misc", "no-any-return", "no-untyped-call"]
+
