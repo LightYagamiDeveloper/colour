@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Color Library
 
 .. :doctest:
@@ -34,12 +33,12 @@ Please see the documentation of this object for more information.
 
 """
 
-from __future__ import with_statement, print_function
+from __future__ import annotations
 
 import hashlib
 import re
-import sys
-
+from collections.abc import Iterator, Sequence
+from typing import Any, Callable
 
 ##
 ## Some Constants
@@ -50,168 +49,165 @@ FLOAT_ERROR = 0.0000005
 
 
 RGB_TO_COLOR_NAMES = {
-    (0, 0, 0): ['Black'],
-    (0, 0, 128): ['Navy', 'NavyBlue'],
-    (0, 0, 139): ['DarkBlue'],
-    (0, 0, 205): ['MediumBlue'],
-    (0, 0, 255): ['Blue'],
-    (0, 100, 0): ['DarkGreen'],
-    (0, 128, 0): ['Green'],
-    (0, 128, 128): ['Teal'],
-    (0, 139, 139): ['DarkCyan'],
-    (0, 191, 255): ['DeepSkyBlue'],
-    (0, 206, 209): ['DarkTurquoise'],
-    (0, 250, 154): ['MediumSpringGreen'],
-    (0, 255, 0): ['Lime'],
-    (0, 255, 127): ['SpringGreen'],
-    (0, 255, 255): ['Cyan', 'Aqua'],
-    (25, 25, 112): ['MidnightBlue'],
-    (30, 144, 255): ['DodgerBlue'],
-    (32, 178, 170): ['LightSeaGreen'],
-    (34, 139, 34): ['ForestGreen'],
-    (46, 139, 87): ['SeaGreen'],
-    (47, 79, 79): ['DarkSlateGray', 'DarkSlateGrey'],
-    (50, 205, 50): ['LimeGreen'],
-    (60, 179, 113): ['MediumSeaGreen'],
-    (64, 224, 208): ['Turquoise'],
-    (65, 105, 225): ['RoyalBlue'],
-    (70, 130, 180): ['SteelBlue'],
-    (72, 61, 139): ['DarkSlateBlue'],
-    (72, 209, 204): ['MediumTurquoise'],
-    (75, 0, 130): ['Indigo'],
-    (85, 107, 47): ['DarkOliveGreen'],
-    (95, 158, 160): ['CadetBlue'],
-    (100, 149, 237): ['CornflowerBlue'],
-    (102, 205, 170): ['MediumAquamarine'],
-    (105, 105, 105): ['DimGray', 'DimGrey'],
-    (106, 90, 205): ['SlateBlue'],
-    (107, 142, 35): ['OliveDrab'],
-    (112, 128, 144): ['SlateGray', 'SlateGrey'],
-    (119, 136, 153): ['LightSlateGray', 'LightSlateGrey'],
-    (123, 104, 238): ['MediumSlateBlue'],
-    (124, 252, 0): ['LawnGreen'],
-    (127, 255, 0): ['Chartreuse'],
-    (127, 255, 212): ['Aquamarine'],
-    (128, 0, 0): ['Maroon'],
-    (128, 0, 128): ['Purple'],
-    (128, 128, 0): ['Olive'],
-    (128, 128, 128): ['Gray', 'Grey'],
-    (132, 112, 255): ['LightSlateBlue'],
-    (135, 206, 235): ['SkyBlue'],
-    (135, 206, 250): ['LightSkyBlue'],
-    (138, 43, 226): ['BlueViolet'],
-    (139, 0, 0): ['DarkRed'],
-    (139, 0, 139): ['DarkMagenta'],
-    (139, 69, 19): ['SaddleBrown'],
-    (143, 188, 143): ['DarkSeaGreen'],
-    (144, 238, 144): ['LightGreen'],
-    (147, 112, 219): ['MediumPurple'],
-    (148, 0, 211): ['DarkViolet'],
-    (152, 251, 152): ['PaleGreen'],
-    (153, 50, 204): ['DarkOrchid'],
-    (154, 205, 50): ['YellowGreen'],
-    (160, 82, 45): ['Sienna'],
-    (165, 42, 42): ['Brown'],
-    (169, 169, 169): ['DarkGray', 'DarkGrey'],
-    (173, 216, 230): ['LightBlue'],
-    (173, 255, 47): ['GreenYellow'],
-    (175, 238, 238): ['PaleTurquoise'],
-    (176, 196, 222): ['LightSteelBlue'],
-    (176, 224, 230): ['PowderBlue'],
-    (178, 34, 34): ['Firebrick'],
-    (184, 134, 11): ['DarkGoldenrod'],
-    (186, 85, 211): ['MediumOrchid'],
-    (188, 143, 143): ['RosyBrown'],
-    (189, 183, 107): ['DarkKhaki'],
-    (192, 192, 192): ['Silver'],
-    (199, 21, 133): ['MediumVioletRed'],
-    (205, 92, 92): ['IndianRed'],
-    (205, 133, 63): ['Peru'],
-    (208, 32, 144): ['VioletRed'],
-    (210, 105, 30): ['Chocolate'],
-    (210, 180, 140): ['Tan'],
-    (211, 211, 211): ['LightGray', 'LightGrey'],
-    (216, 191, 216): ['Thistle'],
-    (218, 112, 214): ['Orchid'],
-    (218, 165, 32): ['Goldenrod'],
-    (219, 112, 147): ['PaleVioletRed'],
-    (220, 20, 60): ['Crimson'],
-    (220, 220, 220): ['Gainsboro'],
-    (221, 160, 221): ['Plum'],
-    (222, 184, 135): ['Burlywood'],
-    (224, 255, 255): ['LightCyan'],
-    (230, 230, 250): ['Lavender'],
-    (233, 150, 122): ['DarkSalmon'],
-    (238, 130, 238): ['Violet'],
-    (238, 221, 130): ['LightGoldenrod'],
-    (238, 232, 170): ['PaleGoldenrod'],
-    (240, 128, 128): ['LightCoral'],
-    (240, 230, 140): ['Khaki'],
-    (240, 248, 255): ['AliceBlue'],
-    (240, 255, 240): ['Honeydew'],
-    (240, 255, 255): ['Azure'],
-    (244, 164, 96): ['SandyBrown'],
-    (245, 222, 179): ['Wheat'],
-    (245, 245, 220): ['Beige'],
-    (245, 245, 245): ['WhiteSmoke'],
-    (245, 255, 250): ['MintCream'],
-    (248, 248, 255): ['GhostWhite'],
-    (250, 128, 114): ['Salmon'],
-    (250, 235, 215): ['AntiqueWhite'],
-    (250, 240, 230): ['Linen'],
-    (250, 250, 210): ['LightGoldenrodYellow'],
-    (253, 245, 230): ['OldLace'],
-    (255, 0, 0): ['Red'],
-    (255, 0, 255): ['Magenta', 'Fuchsia'],
-    (255, 20, 147): ['DeepPink'],
-    (255, 69, 0): ['OrangeRed'],
-    (255, 99, 71): ['Tomato'],
-    (255, 105, 180): ['HotPink'],
-    (255, 127, 80): ['Coral'],
-    (255, 140, 0): ['DarkOrange'],
-    (255, 160, 122): ['LightSalmon'],
-    (255, 165, 0): ['Orange'],
-    (255, 182, 193): ['LightPink'],
-    (255, 192, 203): ['Pink'],
-    (255, 215, 0): ['Gold'],
-    (255, 218, 185): ['PeachPuff'],
-    (255, 222, 173): ['NavajoWhite'],
-    (255, 228, 181): ['Moccasin'],
-    (255, 228, 196): ['Bisque'],
-    (255, 228, 225): ['MistyRose'],
-    (255, 235, 205): ['BlanchedAlmond'],
-    (255, 239, 213): ['PapayaWhip'],
-    (255, 240, 245): ['LavenderBlush'],
-    (255, 245, 238): ['Seashell'],
-    (255, 248, 220): ['Cornsilk'],
-    (255, 250, 205): ['LemonChiffon'],
-    (255, 250, 240): ['FloralWhite'],
-    (255, 250, 250): ['Snow'],
-    (255, 255, 0): ['Yellow'],
-    (255, 255, 224): ['LightYellow'],
-    (255, 255, 240): ['Ivory'],
-    (255, 255, 255): ['White']
+    (0, 0, 0): ["Black"],
+    (0, 0, 128): ["Navy", "NavyBlue"],
+    (0, 0, 139): ["DarkBlue"],
+    (0, 0, 205): ["MediumBlue"],
+    (0, 0, 255): ["Blue"],
+    (0, 100, 0): ["DarkGreen"],
+    (0, 128, 0): ["Green"],
+    (0, 128, 128): ["Teal"],
+    (0, 139, 139): ["DarkCyan"],
+    (0, 191, 255): ["DeepSkyBlue"],
+    (0, 206, 209): ["DarkTurquoise"],
+    (0, 250, 154): ["MediumSpringGreen"],
+    (0, 255, 0): ["Lime"],
+    (0, 255, 127): ["SpringGreen"],
+    (0, 255, 255): ["Cyan", "Aqua"],
+    (25, 25, 112): ["MidnightBlue"],
+    (30, 144, 255): ["DodgerBlue"],
+    (32, 178, 170): ["LightSeaGreen"],
+    (34, 139, 34): ["ForestGreen"],
+    (46, 139, 87): ["SeaGreen"],
+    (47, 79, 79): ["DarkSlateGray", "DarkSlateGrey"],
+    (50, 205, 50): ["LimeGreen"],
+    (60, 179, 113): ["MediumSeaGreen"],
+    (64, 224, 208): ["Turquoise"],
+    (65, 105, 225): ["RoyalBlue"],
+    (70, 130, 180): ["SteelBlue"],
+    (72, 61, 139): ["DarkSlateBlue"],
+    (72, 209, 204): ["MediumTurquoise"],
+    (75, 0, 130): ["Indigo"],
+    (85, 107, 47): ["DarkOliveGreen"],
+    (95, 158, 160): ["CadetBlue"],
+    (100, 149, 237): ["CornflowerBlue"],
+    (102, 205, 170): ["MediumAquamarine"],
+    (105, 105, 105): ["DimGray", "DimGrey"],
+    (106, 90, 205): ["SlateBlue"],
+    (107, 142, 35): ["OliveDrab"],
+    (112, 128, 144): ["SlateGray", "SlateGrey"],
+    (119, 136, 153): ["LightSlateGray", "LightSlateGrey"],
+    (123, 104, 238): ["MediumSlateBlue"],
+    (124, 252, 0): ["LawnGreen"],
+    (127, 255, 0): ["Chartreuse"],
+    (127, 255, 212): ["Aquamarine"],
+    (128, 0, 0): ["Maroon"],
+    (128, 0, 128): ["Purple"],
+    (128, 128, 0): ["Olive"],
+    (128, 128, 128): ["Gray", "Grey"],
+    (132, 112, 255): ["LightSlateBlue"],
+    (135, 206, 235): ["SkyBlue"],
+    (135, 206, 250): ["LightSkyBlue"],
+    (138, 43, 226): ["BlueViolet"],
+    (139, 0, 0): ["DarkRed"],
+    (139, 0, 139): ["DarkMagenta"],
+    (139, 69, 19): ["SaddleBrown"],
+    (143, 188, 143): ["DarkSeaGreen"],
+    (144, 238, 144): ["LightGreen"],
+    (147, 112, 219): ["MediumPurple"],
+    (148, 0, 211): ["DarkViolet"],
+    (152, 251, 152): ["PaleGreen"],
+    (153, 50, 204): ["DarkOrchid"],
+    (154, 205, 50): ["YellowGreen"],
+    (160, 82, 45): ["Sienna"],
+    (165, 42, 42): ["Brown"],
+    (169, 169, 169): ["DarkGray", "DarkGrey"],
+    (173, 216, 230): ["LightBlue"],
+    (173, 255, 47): ["GreenYellow"],
+    (175, 238, 238): ["PaleTurquoise"],
+    (176, 196, 222): ["LightSteelBlue"],
+    (176, 224, 230): ["PowderBlue"],
+    (178, 34, 34): ["Firebrick"],
+    (184, 134, 11): ["DarkGoldenrod"],
+    (186, 85, 211): ["MediumOrchid"],
+    (188, 143, 143): ["RosyBrown"],
+    (189, 183, 107): ["DarkKhaki"],
+    (192, 192, 192): ["Silver"],
+    (199, 21, 133): ["MediumVioletRed"],
+    (205, 92, 92): ["IndianRed"],
+    (205, 133, 63): ["Peru"],
+    (208, 32, 144): ["VioletRed"],
+    (210, 105, 30): ["Chocolate"],
+    (210, 180, 140): ["Tan"],
+    (211, 211, 211): ["LightGray", "LightGrey"],
+    (216, 191, 216): ["Thistle"],
+    (218, 112, 214): ["Orchid"],
+    (218, 165, 32): ["Goldenrod"],
+    (219, 112, 147): ["PaleVioletRed"],
+    (220, 20, 60): ["Crimson"],
+    (220, 220, 220): ["Gainsboro"],
+    (221, 160, 221): ["Plum"],
+    (222, 184, 135): ["Burlywood"],
+    (224, 255, 255): ["LightCyan"],
+    (230, 230, 250): ["Lavender"],
+    (233, 150, 122): ["DarkSalmon"],
+    (238, 130, 238): ["Violet"],
+    (238, 221, 130): ["LightGoldenrod"],
+    (238, 232, 170): ["PaleGoldenrod"],
+    (240, 128, 128): ["LightCoral"],
+    (240, 230, 140): ["Khaki"],
+    (240, 248, 255): ["AliceBlue"],
+    (240, 255, 240): ["Honeydew"],
+    (240, 255, 255): ["Azure"],
+    (244, 164, 96): ["SandyBrown"],
+    (245, 222, 179): ["Wheat"],
+    (245, 245, 220): ["Beige"],
+    (245, 245, 245): ["WhiteSmoke"],
+    (245, 255, 250): ["MintCream"],
+    (248, 248, 255): ["GhostWhite"],
+    (250, 128, 114): ["Salmon"],
+    (250, 235, 215): ["AntiqueWhite"],
+    (250, 240, 230): ["Linen"],
+    (250, 250, 210): ["LightGoldenrodYellow"],
+    (253, 245, 230): ["OldLace"],
+    (255, 0, 0): ["Red"],
+    (255, 0, 255): ["Magenta", "Fuchsia"],
+    (255, 20, 147): ["DeepPink"],
+    (255, 69, 0): ["OrangeRed"],
+    (255, 99, 71): ["Tomato"],
+    (255, 105, 180): ["HotPink"],
+    (255, 127, 80): ["Coral"],
+    (255, 140, 0): ["DarkOrange"],
+    (255, 160, 122): ["LightSalmon"],
+    (255, 165, 0): ["Orange"],
+    (255, 182, 193): ["LightPink"],
+    (255, 192, 203): ["Pink"],
+    (255, 215, 0): ["Gold"],
+    (255, 218, 185): ["PeachPuff"],
+    (255, 222, 173): ["NavajoWhite"],
+    (255, 228, 181): ["Moccasin"],
+    (255, 228, 196): ["Bisque"],
+    (255, 228, 225): ["MistyRose"],
+    (255, 235, 205): ["BlanchedAlmond"],
+    (255, 239, 213): ["PapayaWhip"],
+    (255, 240, 245): ["LavenderBlush"],
+    (255, 245, 238): ["Seashell"],
+    (255, 248, 220): ["Cornsilk"],
+    (255, 250, 205): ["LemonChiffon"],
+    (255, 250, 240): ["FloralWhite"],
+    (255, 250, 250): ["Snow"],
+    (255, 255, 0): ["Yellow"],
+    (255, 255, 224): ["LightYellow"],
+    (255, 255, 240): ["Ivory"],
+    (255, 255, 255): ["White"],
 }
 
 ## Building inverse relation
-COLOR_NAME_TO_RGB = dict(
-    (name.lower(), rgb)
-    for rgb, names in RGB_TO_COLOR_NAMES.items()
-    for name in names)
+COLOR_NAME_TO_RGB = {
+    name.lower(): rgb for rgb, names in RGB_TO_COLOR_NAMES.items() for name in names
+}
 
 
-LONG_HEX_COLOR = re.compile(r'^#[0-9a-fA-F]{6}$')
-SHORT_HEX_COLOR = re.compile(r'^#[0-9a-fA-F]{3}$')
+LONG_HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+SHORT_HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{3}$")
 
 
 class C_HSL:
-
-    def __getattr__(self, value):
+    def __getattr__(self, value: str) -> Any:
         label = value.lower()
         if label in COLOR_NAME_TO_RGB:
-            return rgb2hsl(tuple(v / 255. for v in COLOR_NAME_TO_RGB[label]))
-        raise AttributeError("%s instance has no attribute %r"
-                             % (self.__class__, value))
+            return rgb2hsl(tuple(v / 255.0 for v in COLOR_NAME_TO_RGB[label]))
+        raise AttributeError("%s instance has no attribute %r" % (self.__class__, value))
 
 
 HSL = C_HSL()
@@ -236,7 +232,7 @@ class C_RGB:
 
     """
 
-    def __getattr__(self, value):
+    def __getattr__(self, value: str) -> Any:
         return hsl2rgb(getattr(HSL, value))
 
 
@@ -259,8 +255,9 @@ class C_HEX:
 
     """
 
-    def __getattr__(self, value):
+    def __getattr__(self, value: str) -> Any:
         return rgb2hex(getattr(RGB, value))
+
 
 RGB = C_RGB()
 HEX = C_HEX()
@@ -270,7 +267,8 @@ HEX = C_HEX()
 ## Conversion function
 ##
 
-def hsl2rgb(hsl):
+
+def hsl2rgb(hsl: Sequence[float]) -> tuple[float, float, float]:
     """Convert HSL representation towards RGB
 
     :param h: Hue, position around the chromatic circle (h=1 equiv h=0)
@@ -368,7 +366,7 @@ def hsl2rgb(hsl):
     return r, g, b
 
 
-def rgb2hsl(rgb):
+def rgb2hsl(rgb: Sequence[float]) -> tuple[float, float, float]:
     """Convert RGB representation towards HSL
 
     :param r: Red amount (float between 0 and 1)
@@ -433,14 +431,13 @@ def rgb2hsl(rgb):
     """
     r, g, b = [float(v) for v in rgb]
 
-    for name, v in {'Red': r, 'Green': g, 'Blue': b}.items():
+    for name, v in {"Red": r, "Green": g, "Blue": b}.items():
         if not (0 - FLOAT_ERROR <= v <= 1 + FLOAT_ERROR):
-            raise ValueError("%s must be between 0 and 1. You provided %r."
-                             % (name, v))
+            raise ValueError("%s must be between 0 and 1. You provided %r." % (name, v))
 
     vmin = min(r, g, b)  ## Min. value of RGB
     vmax = max(r, g, b)  ## Max. value of RGB
-    diff = vmax - vmin   ## Delta RGB value
+    diff = vmax - vmin  ## Delta RGB value
 
     vsum = vmin + vmax
 
@@ -470,30 +467,37 @@ def rgb2hsl(rgb):
     elif b == vmax:
         h = (2.0 / 3) + dg - dr
 
-    if h < 0: h += 1
-    if h > 1: h -= 1
+    if h < 0:
+        h += 1
+    if h > 1:
+        h -= 1
 
     return (h, s, l)
 
 
-def _hue2rgb(v1, v2, vH):
+def _hue2rgb(v1: float, v2: float, vH: float) -> float:
     """Private helper function (Do not call directly)
 
     :param vH: rotation around the chromatic circle (between 0..1)
 
     """
 
-    while vH < 0: vH += 1
-    while vH > 1: vH -= 1
+    while vH < 0:
+        vH += 1
+    while vH > 1:
+        vH -= 1
 
-    if 6 * vH < 1: return v1 + (v2 - v1) * 6 * vH
-    if 2 * vH < 1: return v2
-    if 3 * vH < 2: return v1 + (v2 - v1) * ((2.0 / 3) - vH) * 6
+    if 6 * vH < 1:
+        return v1 + (v2 - v1) * 6 * vH
+    if 2 * vH < 1:
+        return v2
+    if 3 * vH < 2:
+        return v1 + (v2 - v1) * ((2.0 / 3) - vH) * 6
 
     return v1
 
 
-def rgb2hex(rgb, force_long=False):
+def rgb2hex(rgb: Sequence[float], force_long: bool = False) -> str:
     """Transform RGB tuple to hex RGB representation
 
     :param rgb: RGB 3-uple of float between 0 and 1
@@ -522,16 +526,15 @@ def rgb2hex(rgb, force_long=False):
 
     """
 
-    hx = ''.join(["%02x" % int(c * 255 + 0.5 - FLOAT_ERROR)
-                  for c in rgb])
+    hx = "".join(["%02x" % int(c * 255 + 0.5 - FLOAT_ERROR) for c in rgb])
 
     if not force_long and hx[0::2] == hx[1::2]:
-        hx = ''.join(hx[0::2])
+        hx = "".join(hx[0::2])
 
     return "#%s" % hx
 
 
-def hex2rgb(str_rgb):
+def hex2rgb(str_rgb: str) -> tuple[float, float, float]:
     """Transform hex RGB representation to RGB tuple
 
     :param str_rgb: 3 hex char or 6 hex char string representation
@@ -564,14 +567,13 @@ def hex2rgb(str_rgb):
             r, g, b = rgb[0] * 2, rgb[1] * 2, rgb[2] * 2
         else:
             raise ValueError()
-    except:
-        raise ValueError("Invalid value %r provided for rgb color."
-                         % str_rgb)
+    except Exception:
+        raise ValueError("Invalid value %r provided for rgb color." % str_rgb) from None
 
-    return tuple([float(int(v, 16)) / 255 for v in (r, g, b)])
+    return (float(int(r, 16)) / 255, float(int(g, 16)) / 255, float(int(b, 16)) / 255)
 
 
-def hex2web(hex):
+def hex2web(hex: str) -> str:
     """Converts HEX representation to WEB
 
     :param rgb: 3 hex char or 6 hex char string representation
@@ -603,19 +605,15 @@ def hex2web(hex):
         ## take the first one
         color_name = RGB_TO_COLOR_NAMES[dec_rgb][0]
         ## Enforce full lowercase for single worded color name.
-        return color_name if len(re.sub(r"[^A-Z]", "", color_name)) > 1 \
-               else color_name.lower()
+        return color_name if len(re.sub(r"[^A-Z]", "", color_name)) > 1 else color_name.lower()
 
     # Hex format is verified by hex2rgb function. And should be 3 or 6 digit
-    if len(hex) == 7:
-        if hex[1] == hex[2] and \
-           hex[3] == hex[4] and \
-           hex[5] == hex[6]:
-            return '#' + hex[1] + hex[3] + hex[5]
+    if len(hex) == 7 and hex[1] == hex[2] and hex[3] == hex[4] and hex[5] == hex[6]:
+        return "#" + hex[1] + hex[3] + hex[5]
     return hex
 
 
-def web2hex(web, force_long=False):
+def web2hex(web: str, force_long: bool = False) -> str:
     """Converts WEB representation to HEX
 
     :param rgb: web string representation (human readable if possible)
@@ -662,14 +660,12 @@ def web2hex(web, force_long=False):
     <Color red>
 
     """
-    if web.startswith('#'):
-        if (LONG_HEX_COLOR.match(web) or
-            (not force_long and SHORT_HEX_COLOR.match(web))):
+    if web.startswith("#"):
+        if LONG_HEX_COLOR.match(web) or (not force_long and SHORT_HEX_COLOR.match(web)):
             return web.lower()
         elif SHORT_HEX_COLOR.match(web) and force_long:
-            return '#' + ''.join([("%s" % (t, )) * 2 for t in web[1:]])
-        raise AttributeError(
-            "%r is not in web format. Need 3 or 6 hex digit." % web)
+            return "#" + "".join([("%s" % (t,)) * 2 for t in web[1:]])
+        raise AttributeError("%r is not in web format. Need 3 or 6 hex digit." % web)
 
     web = web.lower()
     if web not in COLOR_NAME_TO_RGB:
@@ -677,8 +673,7 @@ def web2hex(web, force_long=False):
 
     ## convert dec to hex:
 
-    return rgb2hex([float(int(v)) / 255 for v in COLOR_NAME_TO_RGB[web]],
-                   force_long)
+    return rgb2hex([float(int(v)) / 255 for v in COLOR_NAME_TO_RGB[web]], force_long)
 
 
 ## Missing functions conversion
@@ -691,7 +686,11 @@ web2hsl = lambda x: rgb2hsl(web2rgb(x))
 hsl2web = lambda x: rgb2web(hsl2rgb(x))
 
 
-def color_scale(begin_hsl, end_hsl, nb):
+def color_scale(
+    begin_hsl: tuple[float, float, float],
+    end_hsl: tuple[float, float, float],
+    nb: int,
+) -> list[tuple[float, float, float]]:
     """Returns a list of nb color HSL tuples between begin_hsl and end_hsl
 
     >>> from colour import color_scale
@@ -716,16 +715,18 @@ def color_scale(begin_hsl, end_hsl, nb):
     """
 
     if nb < 0:
-        raise ValueError(
-            "Unsupported negative number of colors (nb=%r)." % nb)
+        raise ValueError("Unsupported negative number of colors (nb=%r)." % nb)
 
-    step = tuple([float(end_hsl[i] - begin_hsl[i]) / nb for i in range(0, 3)]) \
-           if nb > 0 else (0, 0, 0)
+    step = (
+        tuple([float(end_hsl[i] - begin_hsl[i]) / nb for i in range(0, 3)])
+        if nb > 0
+        else (0, 0, 0)
+    )
 
-    def mul(step, value):
+    def mul(step: tuple[float, ...], value: float) -> tuple[float, ...]:
         return tuple([v * value for v in step])
 
-    def add_v(step, step2):
+    def add_v(step: tuple[float, ...], step2: tuple[float, ...]) -> tuple[float, ...]:
         return tuple([v + step2[i] for i, v in enumerate(step)])
 
     return [add_v(begin_hsl, mul(step, r)) for r in range(0, nb + 1)]
@@ -735,7 +736,8 @@ def color_scale(begin_hsl, end_hsl, nb):
 ## Color Pickers
 ##
 
-def RGB_color_picker(obj):
+
+def RGB_color_picker(obj: Any) -> Color:
     """Build a color representation from the string representation of an object
 
     This allows to quickly get a color from some data, with the
@@ -764,25 +766,25 @@ def RGB_color_picker(obj):
     ## Turn the input into a by 3-dividable string. SHA-384 is good because it
     ## divides into 3 components of the same size, which will be used to
     ## represent the RGB values of the color.
-    digest = hashlib.sha384(str(obj).encode('utf-8')).hexdigest()
+    digest = hashlib.sha384(str(obj).encode("utf-8")).hexdigest()
 
     ## Split the digest into 3 sub-strings of equivalent size.
     subsize = int(len(digest) / 3)
-    splitted_digest = [digest[i * subsize: (i + 1) * subsize]
-                       for i in range(3)]
+    splitted_digest = [digest[i * subsize : (i + 1) * subsize] for i in range(3)]
 
     ## Convert those hexadecimal sub-strings into integer and scale them down
     ## to the 0..1 range.
     max_value = float(int("f" * subsize, 16))
     components = (
-        int(d, 16)     ## Make a number from a list with hex digits
-        / max_value    ## Scale it down to [0.0, 1.0]
-        for d in splitted_digest)
+        int(d, 16)  ## Make a number from a list with hex digits
+        / max_value  ## Scale it down to [0.0, 1.0]
+        for d in splitted_digest
+    )
 
-    return Color(rgb2hex(components))  ## Profit!
+    return Color(rgb2hex(tuple(components)))  ## Profit!
 
 
-def hash_or_str(obj):
+def hash_or_str(obj: Any) -> int | str:
     try:
         return hash((type(obj).__name__, obj))
     except TypeError:
@@ -795,190 +797,196 @@ def hash_or_str(obj):
 ## All purpose object
 ##
 
-class Color(object):
+
+class Color:
     """Abstraction of a color object
 
-    Color object keeps information of a color. It can input/output to different
-    format (HSL, RGB, HEX, WEB) and their partial representation.
+        Color object keeps information of a color. It can input/output to different
+        format (HSL, RGB, HEX, WEB) and their partial representation.
 
-        >>> from colour import Color, HSL
+            >>> from colour import Color, HSL
 
-        >>> b = Color()
-        >>> b.hsl = HSL.BLUE
+            >>> b = Color()
+            >>> b.hsl = HSL.BLUE
 
-    Access values
-    -------------
+        Access values
+        -------------
 
-        >>> b.hue  # doctest: +ELLIPSIS
-        0.66...
-        >>> b.saturation
-        1.0
-        >>> b.luminance
-        0.5
+            >>> b.hue  # doctest: +ELLIPSIS
+            0.66...
+            >>> b.saturation
+            1.0
+            >>> b.luminance
+            0.5
 
-        >>> b.red
-        0.0
-        >>> b.blue
-        1.0
-        >>> b.green
-        0.0
+            >>> b.red
+            0.0
+            >>> b.blue
+            1.0
+            >>> b.green
+            0.0
 
-        >>> b.rgb
-        (0.0, 0.0, 1.0)
-        >>> b.hsl  # doctest: +ELLIPSIS
-        (0.66..., 1.0, 0.5)
-        >>> b.hex
-        '#00f'
+            >>> b.rgb
+            (0.0, 0.0, 1.0)
+            >>> b.hsl  # doctest: +ELLIPSIS
+            (0.66..., 1.0, 0.5)
+            >>> b.hex
+            '#00f'
 
-    Change values
-    -------------
+        Change values
+        -------------
 
-    Let's change Hue toward red tint:
+        Let's change Hue toward red tint:
 
-        >>> b.hue = 0.0
-        >>> b.hex
-        '#f00'
+            >>> b.hue = 0.0
+            >>> b.hex
+            '#f00'
 
-        >>> b.hue = 2.0/3
-        >>> b.hex
-        '#00f'
+            >>> b.hue = 2.0/3
+            >>> b.hex
+            '#00f'
 
-    In the other way round:
+        In the other way round:
 
-        >>> b.hex = '#f00'
-        >>> b.hsl
-        (0.0, 1.0, 0.5)
+            >>> b.hex = '#f00'
+            >>> b.hsl
+            (0.0, 1.0, 0.5)
 
-    Long hex can be accessed directly:
+        Long hex can be accessed directly:
 
-        >>> b.hex_l = '#123456'
-        >>> b.hex_l
-        '#123456'
-        >>> b.hex
-        '#123456'
+            >>> b.hex_l = '#123456'
+            >>> b.hex_l
+            '#123456'
+            >>> b.hex
+            '#123456'
 
-        >>> b.hex_l = '#ff0000'
-        >>> b.hex_l
-        '#ff0000'
-        >>> b.hex
-        '#f00'
+            >>> b.hex_l = '#ff0000'
+            >>> b.hex_l
+            '#ff0000'
+            >>> b.hex
+            '#f00'
 
-    Convenience
-    -----------
+        Convenience
+        -----------
 
-        >>> c = Color('blue')
-        >>> c
-        <Color blue>
-        >>> c.hue = 0
-        >>> c
-        <Color red>
+            >>> c = Color('blue')
+            >>> c
+            <Color blue>
+            >>> c.hue = 0
+            >>> c
+            <Color red>
 
-        >>> c.saturation = 0.0
-        >>> c.hsl  # doctest: +ELLIPSIS
-        (..., 0.0, 0.5)
-        >>> c.rgb
-        (0.5, 0.5, 0.5)
-        >>> c.hex
-        '#7f7f7f'
-        >>> c
-        <Color #7f7f7f>
+            >>> c.saturation = 0.0
+            >>> c.hsl  # doctest: +ELLIPSIS
+            (..., 0.0, 0.5)
+            >>> c.rgb
+            (0.5, 0.5, 0.5)
+            >>> c.hex
+            '#7f7f7f'
+            >>> c
+            <Color #7f7f7f>
 
-        >>> c.luminance = 0.0
-        >>> c
-        <Color black>
+            >>> c.luminance = 0.0
+            >>> c
+            <Color black>
 
-        >>> c.hex
-        '#000'
+            >>> c.hex
+            '#000'
 
-        >>> c.green = 1.0
-        >>> c.blue = 1.0
-        >>> c.hex
-        '#0ff'
-        >>> c
-        <Color cyan>
+            >>> c.green = 1.0
+            >>> c.blue = 1.0
+            >>> c.hex
+            '#0ff'
+            >>> c
+            <Color cyan>
 
-        >>> c = Color('blue', luminance=0.75)
-        >>> c
-        <Color #7f7fff>
+            >>> c = Color('blue', luminance=0.75)
+            >>> c
+            <Color #7f7fff>
 
-        >>> c = Color('red', red=0.5)
-        >>> c
-        <Color #7f0000>
+            >>> c = Color('red', red=0.5)
+            >>> c
+            <Color #7f0000>
 
-        >>> print(c)
-        #7f0000
+            >>> print(c)
+            #7f0000
 
-        >>> Color('teal').hex
-        '#008080'
+            >>> Color('teal').hex
+            '#008080'
 
-    You can try to query unexisting attributes:
+        You can try to query unexisting attributes:
 
-        >>> c.lightness  # doctest: +ELLIPSIS
-        Traceback (most recent call last):
-        ...
-        AttributeError: 'lightness' not found
+            >>> c.lightness  # doctest: +ELLIPSIS
+            Traceback (most recent call last):
+            ...
+            AttributeError: 'lightness' not found
 
-    TODO: could add HSV, CMYK, YUV conversion.
+        TODO: could add HSV, CMYK, YUV conversion.
 
-#     >>> b.hsv
-#     >>> b.value
-#     >>> b.cyan
-#     >>> b.magenta
-#     >>> b.yellow
-#     >>> b.key
-#     >>> b.cmyk
-
-
-    Recursive init
-    --------------
-
-    To support blind conversion of web strings (or already converted object),
-    the Color object supports instantiation with another Color object.
-
-        >>> Color(Color(Color('red')))
-        <Color red>
-
-    Equality support
-    ----------------
-
-    Default equality is RGB hex comparison:
-
-        >>> Color('red') == Color('blue')
-        False
-        >>> Color('red') == Color('red')
-        True
-        >>> Color('red') != Color('blue')
-        True
-        >>> Color('red') != Color('red')
-        False
-
-    But this can be changed:
-
-        >>> saturation_equality = lambda c1, c2: c1.luminance == c2.luminance
-        >>> Color('red', equality=saturation_equality) == Color('blue')
-        True
+    #     >>> b.hsv
+    #     >>> b.value
+    #     >>> b.cyan
+    #     >>> b.magenta
+    #     >>> b.yellow
+    #     >>> b.key
+    #     >>> b.cmyk
 
 
-    Subclassing support
-    -------------------
+        Recursive init
+        --------------
 
-    You should be able to subclass ``Color`` object without any issues::
+        To support blind conversion of web strings (or already converted object),
+        the Color object supports instantiation with another Color object.
 
-        >>> class Tint(Color):
-        ...     pass
+            >>> Color(Color(Color('red')))
+            <Color red>
 
-    And keep the internal API working::
+        Equality support
+        ----------------
 
-        >>> Tint("red").hsl
-        (0.0, 1.0, 0.5)
+        Default equality is RGB hex comparison:
+
+            >>> Color('red') == Color('blue')
+            False
+            >>> Color('red') == Color('red')
+            True
+            >>> Color('red') != Color('blue')
+            True
+            >>> Color('red') != Color('red')
+            False
+
+        But this can be changed:
+
+            >>> saturation_equality = lambda c1, c2: c1.luminance == c2.luminance
+            >>> Color('red', equality=saturation_equality) == Color('blue')
+            True
+
+
+        Subclassing support
+        -------------------
+
+        You should be able to subclass ``Color`` object without any issues::
+
+            >>> class Tint(Color):
+            ...     pass
+
+        And keep the internal API working::
+
+            >>> Tint("red").hsl
+            (0.0, 1.0, 0.5)
 
     """
 
-    _hsl = None   ## internal representation
+    _hsl: Any = None  ## internal representation
 
-    def __init__(self, color=None,
-                 pick_for=None, picker=RGB_color_picker, pick_key=hash_or_str,
-                 **kwargs):
+    def __init__(
+        self,
+        color: Any = None,
+        pick_for: Any = None,
+        picker: Callable[..., Any] = RGB_color_picker,
+        pick_key: Callable[[Any], Any] | None = hash_or_str,
+        **kwargs: Any,
+    ) -> None:
 
         if pick_key is None:
             pick_key = lambda x: x
@@ -989,24 +997,24 @@ class Color(object):
         if isinstance(color, Color):
             self.web = color.web
         else:
-            self.web = color if color else 'black'
+            self.web = color if color else "black"
 
         self.equality = RGB_equivalence
 
         for k, v in kwargs.items():
             setattr(self, k, v)
 
-    def __getattr__(self, label):
+    def __getattr__(self, label: str) -> Any:
         if label.startswith("get_"):
             raise AttributeError("'%s' not found" % label)
         try:
-            return getattr(self, 'get_' + label)()
+            return getattr(self, "get_" + label)()
         except AttributeError:
-            raise AttributeError("'%s' not found" % label)
+            raise AttributeError("'%s' not found" % label) from None
 
-    def __setattr__(self, label, value):
+    def __setattr__(self, label: str, value: Any) -> None:
         if label not in ["_hsl", "equality"]:
-            fc = getattr(self, 'set_' + label)
+            fc = getattr(self, "set_" + label)
             fc(value)
         else:
             self.__dict__[label] = value
@@ -1015,81 +1023,81 @@ class Color(object):
     ## Get
     ##
 
-    def get_hsl(self):
+    def get_hsl(self) -> tuple[float, float, float]:
         return tuple(self._hsl)
 
-    def get_hex(self):
+    def get_hex(self) -> str:
         return rgb2hex(self.rgb)
 
-    def get_hex_l(self):
+    def get_hex_l(self) -> str:
         return rgb2hex(self.rgb, force_long=True)
 
-    def get_rgb(self):
+    def get_rgb(self) -> tuple[float, float, float]:
         return hsl2rgb(self.hsl)
 
-    def get_hue(self):
+    def get_hue(self) -> float:
         return self.hsl[0]
 
-    def get_saturation(self):
+    def get_saturation(self) -> float:
         return self.hsl[1]
 
-    def get_luminance(self):
+    def get_luminance(self) -> float:
         return self.hsl[2]
 
-    def get_red(self):
+    def get_red(self) -> float:
         return self.rgb[0]
 
-    def get_green(self):
+    def get_green(self) -> float:
         return self.rgb[1]
 
-    def get_blue(self):
+    def get_blue(self) -> float:
         return self.rgb[2]
 
-    def get_web(self):
+    def get_web(self) -> str:
         return hex2web(self.hex)
 
     ##
     ## Set
     ##
 
-    def set_hsl(self, value):
+    def set_hsl(self, value: Any) -> None:
         self._hsl = list(value)
 
-    def set_rgb(self, value):
+    def set_rgb(self, value: Any) -> None:
         self.hsl = rgb2hsl(value)
 
-    def set_hue(self, value):
+    def set_hue(self, value: Any) -> None:
         self._hsl[0] = value
 
-    def set_saturation(self, value):
+    def set_saturation(self, value: Any) -> None:
         self._hsl[1] = value
 
-    def set_luminance(self, value):
+    def set_luminance(self, value: Any) -> None:
         self._hsl[2] = value
 
-    def set_red(self, value):
+    def set_red(self, value: Any) -> None:
         _, g, b = self.rgb
         self.rgb = (value, g, b)
 
-    def set_green(self, value):
+    def set_green(self, value: Any) -> None:
         r, _, b = self.rgb
         self.rgb = (r, value, b)
 
-    def set_blue(self, value):
+    def set_blue(self, value: Any) -> None:
         r, g, _ = self.rgb
         self.rgb = (r, g, value)
 
-    def set_hex(self, value):
+    def set_hex(self, value: Any) -> None:
         self.rgb = hex2rgb(value)
 
     set_hex_l = set_hex
 
-    def set_web(self, value):
+    def set_web(self, value: Any) -> None:
         self.hex = web2hex(value)
 
     ## range of color generation
 
-    def range_to(self, value, steps):
+    def range_to(self, value: Any, steps: int) -> Iterator[Color]:
         for hsl in color_scale(self._hsl, Color(value).hsl, steps - 1):
             yield Color(hsl=hsl)
 
@@ -1097,32 +1105,27 @@ class Color(object):
     ## Convenience
     ##
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "%s" % self.web
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "<Color %s>" % self.web
 
-    def __eq__(self, other):
+    def __eq__(self, other: object) -> bool:
         if isinstance(other, Color):
             return self.equality(self, other)
         return NotImplemented
-
-    if sys.version_info[0] == 2:
-        ## Note: intended to be a backport of python 3 behavior
-        def __ne__(self, other):
-            equal = self.__eq__(other)
-            return equal if equal is NotImplemented else not equal
 
 
 RGB_equivalence = lambda c1, c2: c1.hex_l == c2.hex_l
 HSL_equivalence = lambda c1, c2: c1._hsl == c2._hsl
 
 
-def make_color_factory(**kwargs_defaults):
+def make_color_factory(**kwargs_defaults: Any) -> Callable[..., Color]:
 
-    def ColorFactory(*args, **kwargs):
+    def ColorFactory(*args: Any, **kwargs: Any) -> Color:
         new_kwargs = kwargs_defaults.copy()
         new_kwargs.update(kwargs)
         return Color(*args, **new_kwargs)
+
     return ColorFactory
