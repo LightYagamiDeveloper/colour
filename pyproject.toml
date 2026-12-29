@@ -7,7 +7,7 @@ name = "colour"
 version = "0.1.5"
 description = "converts and manipulates various color representation (HSL, RVB, web, X11, ...)"
 readme = "README.rst"
-requires-python = ">=3.9"
+requires-python = ">=3.12"
 license = "BSD-2-Clause"
 license-files = ["LICENSE"]
 authors = [
@@ -29,9 +29,9 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-test = ["pytest>=8"]
+test = ["pytest>=9"]
 dev = [
-  "pytest>=8",
+  "pytest>=9",
   "ruff>=0.17",
   "mypy>=2.5",
 ]
@@ -44,7 +44,7 @@ py-modules = ["colour"]
 
 [tool.ruff]
 line-length = 98
-target-version = "py39"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "C4", "UP", "SIM", "RUF"]
