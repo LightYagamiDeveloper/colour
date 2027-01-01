@@ -460,6 +460,7 @@ def rgb2hsl(rgb: Sequence[float]) -> tuple[float, float, float]:
     dg = (((vmax - g) / 6) + (diff / 2)) / diff
     db = (((vmax - b) / 6) + (diff / 2)) / diff
 
+    h = 0.0
     if r == vmax:
         h = db - dg
     elif g == vmax:
@@ -573,10 +574,10 @@ def hex2rgb(str_rgb: str) -> tuple[float, float, float]:
     return (float(int(r, 16)) / 255, float(int(g, 16)) / 255, float(int(b, 16)) / 255)
 
 
-def hex2web(hex: str) -> str:
+def hex2web(hex_value: str) -> str:
     """Converts HEX representation to WEB
 
-    :param rgb: 3 hex char or 6 hex char string representation
+    :param hex_value: 3 hex char or 6 hex char string representation
     :rtype: web string representation (human readable if possible)
 
     WEB representation uses X11 rgb.txt to define conversion
@@ -600,7 +601,7 @@ def hex2web(hex: str) -> str:
     '#acacac'
 
     """
-    dec_rgb = tuple(int(v * 255) for v in hex2rgb(hex))
+    dec_rgb = tuple(int(v * 255) for v in hex2rgb(hex_value))
     if dec_rgb in RGB_TO_COLOR_NAMES:
         ## take the first one
         color_name = RGB_TO_COLOR_NAMES[dec_rgb][0]
@@ -608,9 +609,9 @@ def hex2web(hex: str) -> str:
         return color_name if len(re.sub(r"[^A-Z]", "", color_name)) > 1 else color_name.lower()
 
     # Hex format is verified by hex2rgb function. And should be 3 or 6 digit
-    if len(hex) == 7 and hex[1] == hex[2] and hex[3] == hex[4] and hex[5] == hex[6]:
-        return "#" + hex[1] + hex[3] + hex[5]
-    return hex
+    if len(hex_value) == 7 and hex_value[1] == hex_value[2] and hex_value[3] == hex_value[4] and hex_value[5] == hex_value[6]:
+        return "#" + hex_value[1] + hex_value[3] + hex_value[5]
+    return hex_value
 
 
 def web2hex(web: str, force_long: bool = False) -> str:
